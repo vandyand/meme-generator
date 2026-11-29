@@ -145,3 +145,81 @@ describe("display text", () => {
     assert.ok(loadingWidth(1e9) < 100);
   });
 });
+
+describe("edge-case inputs", () => {
+  test("t = 0 is exactly 0% with an empty bar", () => {
+    assert.equal(ninesAt(0), 0);
+    assert.equal(loadingText(0), "0%");
+    assert.equal(loadingWidth(0), 0);
+  });
+
+  test("negative, NaN and non-numeric input behave like t = 0", () => {
+    for (const bad of [-1, -0.001, -1e9, -Infinity, NaN, undefined, null, "abc", {}]) {
+      assert.equal(loadingText(bad), "0%", String(bad));
+      assert.equal(loadingWidth(bad), 0, String(bad));
+    }
+  });
+
+  test("very large t, including Infinity, does not throw and stays valid", () => {
+    for (const big of [1e6, 1e9, 1e12, 1e300, Number.MAX_VALUE, Infinity]) {
+      let text;
+      assert.doesNotThrow(() => (text = loadingText(big)), String(big));
+      assert.match(text, VALID_TEXT, String(big));
+      assert.ok(Number.isFinite(ninesAt(big)), String(big));
+      assert.ok(loadingWidth(big) <= 100, String(big));
+    }
+    assert.equal(loadingText(Infinity), loadingText(1e9)); // clamped
+  });
+
+  test("formatNines tolerates Infinity and huge values", () => {
+    assert.doesNotThrow(() => formatNines(Infinity));
+    assert.match(`${formatNines(Infinity)}%`, VALID_TEXT);
+    assert.equal(formatNines(NaN), "0");
+    assert.equal(formatNines(-5), "0");
+  });
+
+  test("numeric strings are accepted like numbers", () => {
+    assert.equal(loadingText("12"), loadingText(12));
+  });
+});
+
+describe("monotonic and bounded", () => {
+  test("ninesAt and loadingWidth never decrease as t grows", () => {
+    let pn = -1;
+    let pw = -1;
+    const ts = [0, 0.001, 0.5, 1, 5, 10, 60, 120, 600, 3600, 1e5, 1e7, 1e9, 1e12, Infinity];
+    for (const t of ts) {
+      assert.ok(ninesAt(t) >= pn, `nines fell at ${t}`);
+      assert.ok(loadingWidth(t) >= pw, `width fell at ${t}`);
+      pn = ninesAt(t);
+      pw = loadingWidth(t);
+    }
+  });
+
+  test("width is within [0, 99.9] everywhere", () => {
+    for (const t of [-5, NaN, 0, 0.1, 1, 30, 130, 1000, 1e6, 1e9, Infinity]) {
+      const w = loadingWidth(t);
+      assert.ok(w >= 0 && w <= 99.9, `${w} at ${t}`);
+    }
+    for (let t = 0; t <= 3600; t += 0.5) assert.ok(loadingWidth(t) <= 99.9);
+  });
+});
+
+describe("99.x stage text format", () => {
+  test("uses 99.<digits>% with no trailing zero and never reaches 100", () => {
+    for (let t = secondsToReachNines(2); t < secondsToReachNines(6); t += 0.5) {
+      const text = loadingText(t);
+      assert.match(text, /^99(\.\d*[1-9])?%$/, `${text} at ${t}`);
+    }
+  });
+
+  test("exact strings at each nine boundary", () => {
+    assert.equal(formatNines(2), "99");
+    assert.equal(formatNines(2.0001), "99");
+    assert.equal(formatNines(3), "99.9");
+    assert.equal(formatNines(4), "99.99");
+    assert.equal(loadingText(secondsToReachNines(2) + 0.01), "99%");
+    assert.equal(loadingText(secondsToReachNines(3) + 0.01), "99.9%");
+    assert.equal(loadingText(secondsToReachNines(4) + 0.01), "99.99%");
+  });
+});

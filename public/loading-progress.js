@@ -24,8 +24,13 @@
   const B = 115;
   const K = 85;
 
+  // Clamp elapsed time (~31 years) so Infinity/huge inputs stay finite:
+  // otherwise nines is Infinity and "9".repeat(Infinity) throws RangeError.
+  const MAX_SECONDS = 1e9;
+  const MAX_NINES = 100;
+
   const ninesAt = (seconds) => {
-    const t = Math.max(0, Number(seconds) || 0);
+    const t = Math.min(MAX_SECONDS, Math.max(0, Number(seconds) || 0));
     return C * Math.log(1 + t / B + (t / K) ** 2);
   };
 
@@ -46,6 +51,7 @@
   //                       "99.99", "99.991" ...
   const formatNines = (nines) => {
     if (!(nines > 0)) return "0";
+    nines = Math.min(nines, MAX_NINES);
     if (nines < 1) {
       const percent = Math.floor(100 * -Math.expm1(-nines * Math.LN10));
       return String(Math.min(89, Math.max(0, percent)));
