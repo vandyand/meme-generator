@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const memeWrapper = document.getElementById("meme-wrapper");
   const loadingBarContainer = document.getElementById("loading-bar-container");
   const loadingBar = document.getElementById("loading-bar");
+  const downloadButton = document.getElementById("download-button");
   const copyMessage = document.getElementById("copy-message");
   const loadingPercentage = document.getElementById("loading-percentage");
   const loadingMessageContainer = document.getElementById("loading-message");
@@ -147,6 +148,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Renders the meme (image + caption) to a PNG data URL.
+  function renderMemePng() {
+    return domtoimage.toPng(memeWrapper, {
+      // Skip the <img> when it has no src (caption-only meme), otherwise
+      // dom-to-image fails trying to inline it.
+      filter: (node) => node !== memeImage || hasImage(),
+    });
+  }
+
+  downloadButton.addEventListener("click", () => {
+    downloadButton.disabled = true;
+    downloadButton.classList.add("cursor-wait", "opacity-50");
+    // Render fresh so the file always matches what is on screen.
+    requestAnimationFrame(() => {
+      renderMemePng()
+        .then((dataUrl) => {
+          if (!DownloadMeme.isPngDataUrl(dataUrl)) {
+            throw new Error("Unexpected render result");
+          }
+          const link = document.createElement("a");
+          link.href = dataUrl;
+          link.download = DownloadMeme.memeFilename(new Date());
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          showError("Couldn't render the meme for download.");
+        })
+        .finally(() => {
+          downloadButton.disabled = false;
+          downloadButton.classList.remove("cursor-wait", "opacity-50");
+        });
+    });
+  });
+
   let uploadSeq = 0;
   let uploadsDisabled = false;
 
@@ -159,12 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Use requestAnimationFrame to wait for the next repaint
     requestAnimationFrame(() => {
-      domtoimage
-        // Skip the <img> when it has no src (caption-only meme), otherwise
-        // dom-to-image fails trying to inline it.
-        .toPng(memeWrapper, {
-          filter: (node) => node !== memeImage || hasImage(),
-        })
+      renderMemePng()
         .then(async (dataUrl) => {
           if (seq !== uploadSeq) return; // a newer render superseded this one
           const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
@@ -280,6 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function showMeme() {
     memeContainer.classList.remove("hidden");
     editCaptionButton.classList.remove("hidden");
+    downloadButton.classList.remove("hidden");
   }
 
   async function handleSubmit(event) {
