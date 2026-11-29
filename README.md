@@ -73,9 +73,13 @@ If `CLOUDINARY_CLOUD_NAME` is not set, `/upload-meme` returns `503`. The page th
 
 ## Tests
 
+Install dependencies first (`npm install`), then run the whole suite from the project root:
+
 ```
 npm test
 ```
+
+This runs `node --test`, which finds the test files in `test/`. To run a single file, use `node --test test/<file>.js`. Use Node.js 18 or newer.
 
 The tests use the built-in `node:test` runner and mock the OpenAI and Cloudinary calls, so no API keys are needed.
 
