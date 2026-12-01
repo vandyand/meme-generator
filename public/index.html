@@ -23,6 +23,38 @@
       #meme-text:focus {
         background-color: rgba(255, 255, 255, 0.08);
       }
+
+      @media (max-width: 639px) {
+        #meme-form fieldset {
+          min-width: 0;
+        }
+        #meme-form input[type="text"],
+        #meme-form fieldset label,
+        #meme-form button,
+        #use-adjusted-prompt-button,
+        #edit-caption-button {
+          box-sizing: border-box;
+          width: 100%;
+          min-height: 44px;
+        }
+        #meme-form input[type="text"] {
+          font-size: 16px;
+        }
+        #use-adjusted-prompt-button {
+          margin-left: 0;
+        }
+        #meme-text,
+        #adjusted-prompt,
+        #error-message {
+          overflow-wrap: anywhere;
+        }
+        #tooltip {
+          position: static;
+          width: max-content;
+          margin: 0.5rem auto 0;
+          transform: none;
+        }
+      }
     </style>
   </head>
 
