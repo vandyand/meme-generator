@@ -23,6 +23,39 @@
       #meme-text:focus {
         background-color: rgba(255, 255, 255, 0.08);
       }
+
+      @media (max-width: 480px) {
+        #meme-form fieldset {
+          min-width: 0;
+        }
+        .caption-mode-options {
+          flex-direction: column;
+          gap: 0;
+        }
+        #meme-form input[type="text"],
+        .caption-mode-options label,
+        #generate-button,
+        #edit-caption-button,
+        #use-adjusted-prompt-button {
+          width: 100%;
+          min-height: 44px;
+        }
+        #meme-form input[type="text"] {
+          font-size: 1rem;
+        }
+        #use-adjusted-prompt-button {
+          margin-left: 0;
+        }
+        #meme-text,
+        #adjusted-prompt,
+        #error-message {
+          overflow-wrap: anywhere;
+        }
+        #tooltip {
+          /* Keep the tooltip inside the viewport when the image edge is tapped. */
+          left: 50% !important;
+        }
+      }
     </style>
   </head>
 
@@ -43,7 +76,7 @@
         </div>
         <fieldset>
           <legend class="font-bold mb-1">Caption</legend>
-          <div class="flex flex-wrap gap-4 mb-1 text-sm text-gray-700">
+          <div class="caption-mode-options flex flex-wrap gap-4 mb-1 text-sm text-gray-700">
             <label class="inline-flex items-center">
               <input
                 type="radio"
