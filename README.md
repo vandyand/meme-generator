@@ -73,6 +73,7 @@ If `CLOUDINARY_CLOUD_NAME` is not set, `/upload-meme` returns `503`. The page th
 
 ## Tests
 
+The test suite runs on Node.js 18 or newer.
 ```
 npm test
 ```
