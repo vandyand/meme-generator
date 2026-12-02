@@ -32,12 +32,12 @@ const CHAT_URL = "https://api.openai.com/v1/chat/completions";
 const IMAGE_URL = "https://api.openai.com/v1/images/generations";
 
 describe("config", () => {
-  test("defaults to GPT-4o and Flare when model overrides are unset", () => {
+  test("defaults to GPT-6 Luna and Flare when model overrides are unset", () => {
     const config = getConfig({});
     assert.equal(config.textModel, DEFAULT_TEXT_MODEL);
     assert.equal(config.imageModel, DEFAULT_IMAGE_MODEL);
     assert.equal(config.imageSize, "1024x1024");
-    assert.equal(config.textModel, "gpt-4o");
+    assert.equal(config.textModel, "gpt-6-luna");
     assert.equal(config.imageModel, "gpt-image-2.6-flare");
     assert.equal(config.temperature, 1.0);
     assert.equal(config.imageQuality, "low");
