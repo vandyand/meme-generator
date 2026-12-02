@@ -48,11 +48,20 @@ const cleanRewrittenPrompt = (text) =>
   );
 
 // Models sometimes wrap the caption in quotes despite instructions.
-const cleanCaption = (text) =>
-  text
-    .trim()
-    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")
-    .trim();
+const closingQuotes = {
+  '"': '"',
+  "'": "'",
+  "“": "”",
+  "‘": "’",
+};
+
+const cleanCaption = (text) => {
+  let caption = text.trim();
+  while (caption.length >= 2 && closingQuotes[caption[0]] === caption.at(-1)) {
+    caption = caption.slice(1, -1).trim();
+  }
+  return caption;
+};
 
 module.exports = {
   getCaptionPrompt,
