@@ -32,13 +32,13 @@ const CHAT_URL = "https://api.openai.com/v1/chat/completions";
 const IMAGE_URL = "https://api.openai.com/v1/images/generations";
 
 describe("config", () => {
-  test("defaults to the live site's models when env vars are unset", () => {
+  test("defaults to GPT-4o and Flare when model overrides are unset", () => {
     const config = getConfig({});
     assert.equal(config.textModel, DEFAULT_TEXT_MODEL);
     assert.equal(config.imageModel, DEFAULT_IMAGE_MODEL);
     assert.equal(config.imageSize, "1024x1024");
     assert.equal(config.textModel, "gpt-4o");
-    assert.equal(config.imageModel, "gpt-image-1-mini");
+    assert.equal(config.imageModel, "gpt-image-2.6-flare");
     assert.equal(config.temperature, 1.0);
     assert.equal(config.imageQuality, "low");
   });
@@ -93,18 +93,20 @@ describe("generateText", () => {
 });
 
 describe("generateImage", () => {
-  test("returns b64_json from GPT image models", async () => {
+  test("requests a default Flare image and returns its base64 data", async () => {
     const http = fakeHttp({ [IMAGE_URL]: { data: [{ b64_json: "QUJD" }] } });
-    const env = { OPENAI_IMAGE_MODEL: "img-model" };
+    const env = {};
     const result = await generateImage("a dog", { http, env });
 
     assert.equal(result, "QUJD");
     assert.equal(http.requests.length, 1);
     const [req] = http.requests;
-    assert.equal(req.body.model, "img-model");
+    assert.equal(req.body.model, "gpt-image-2.6-flare");
     assert.equal(req.body.prompt, "a dog");
     assert.equal(req.body.size, "1024x1024");
     assert.equal(req.body.n, 1);
+    assert.equal(req.body.quality, "low");
+    assert.ok(!Object.hasOwn(req.body, "response_format"));
   });
 
   test("falls back to downloading a URL response", async () => {

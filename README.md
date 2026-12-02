@@ -23,12 +23,12 @@ This project is a meme generator that uses OpenAI's text and image models to cre
    CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
    # Optional overrides (defaults shown)
-   # OPENAI_TEXT_MODEL=gpt-3.5-turbo
-   # OPENAI_IMAGE_MODEL=dall-e-3
+   # OPENAI_TEXT_MODEL=gpt-4o
+   # OPENAI_IMAGE_MODEL=gpt-image-2.6-flare
    # OPENAI_IMAGE_SIZE=1024x1024
    # OPENAI_TEXT_TEMPERATURE=   (unset = model default; some reasoning models reject it)
    ```
-   Replace the placeholder values with your actual API keys. The older `gpt-3.5-turbo` and `dall-e-3` models have been retired by OpenAI; set the model variables if you want to use a different current model.
+   Replace the placeholder values with your actual API keys. The app defaults to `gpt-4o` for captions and `gpt-image-2.6-flare` for images. Set the model variables to override those defaults.
 
 4. Start the development server:
    ```
